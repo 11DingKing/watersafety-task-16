@@ -50,9 +50,11 @@ type ModifyItemRequest struct {
 }
 
 func (s *ItemService) Register(ctx context.Context, req RegisterItemRequest) (*domain.RightsCase, error) {
-	if req.ExternalRef == "" {
-		return nil, fmt.Errorf("external_ref empty: %w", domain.ErrValidation)
+	externalRef, err := domain.NormalizeExternalRef(req.ExternalRef)
+	if err != nil {
+		return nil, err
 	}
+	req.ExternalRef = externalRef
 	if req.Title == "" {
 		return nil, fmt.Errorf("title empty: %w", domain.ErrValidation)
 	}
@@ -60,7 +62,7 @@ func (s *ItemService) Register(ctx context.Context, req RegisterItemRequest) (*d
 		return nil, fmt.Errorf("reported_by empty: %w", domain.ErrValidation)
 	}
 
-	existing, err := s.store.GetItemByExternalRef(ctx, req.ExternalRef)
+	existing, err := s.store.GetItemByExternalRef(ctx, externalRef)
 	if err != nil && !errors.Is(err, domain.ErrNotFound) {
 		return nil, fmt.Errorf("check duplicate: %w", err)
 	}
