@@ -1,8 +1,14 @@
 package domain
 
+import "strings"
+
 func NormalizeExternalRef(value string) (string, error) {
-	if value == "" {
+	normalized := strings.TrimSpace(value)
+	if normalized == "" {
 		return "", ValidationError{Field: "external_ref", Message: "must not be empty"}
 	}
-	return value, nil
+	if strings.ContainsAny(normalized, "\r\n\t") {
+		return "", ValidationError{Field: "external_ref", Message: "contains control whitespace"}
+	}
+	return normalized, nil
 }

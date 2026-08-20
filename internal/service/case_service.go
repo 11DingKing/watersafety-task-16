@@ -52,7 +52,7 @@ type ModifyItemRequest struct {
 func (s *ItemService) Register(ctx context.Context, req RegisterItemRequest) (*domain.RightsCase, error) {
 	externalRef, err := domain.NormalizeExternalRef(req.ExternalRef)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("normalize external reference: %w", err)
 	}
 	req.ExternalRef = externalRef
 	if req.Title == "" {
